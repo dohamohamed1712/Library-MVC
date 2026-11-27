@@ -1,0 +1,34 @@
+@model BookDetailsViewModel
+@{
+    ViewData["Title"] = $"Delete {Model.Title}";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-5 text-center">
+                    <span class="delete-icon"><i class="bi bi-exclamation-triangle"></i></span>
+                    <h1 class="h3 mt-3">Delete this book?</h1>
+                    <p class="text-muted">
+                        You are about to remove <strong>@Model.Title</strong> from the catalogue.
+                        This cannot be undone.
+                    </p>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.CoverImagePath))
+                    {
+                        <img src="@Model.CoverImagePath" alt="" class="form-cover-preview mb-3" />
+                    }
+
+                    <div class="d-flex justify-content-center gap-2 mt-4">
+                        <form asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post" class="m-0"
+                              data-confirm="Delete '@Model.Title' from the catalogue?">
+                            <button type="submit" class="btn btn-danger px-4"><i class="bi bi-trash me-1"></i> Yes, delete</button>
+                        </form>
+                        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-navy px-4">Cancel</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

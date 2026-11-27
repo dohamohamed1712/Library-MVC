@@ -1,0 +1,19 @@
+@model List<BorrowListItemViewModel>
+@{
+    ViewData["Title"] = "All loans";
+    ViewData["IsAdminView"] = true;
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <span class="hero-eyebrow text-navy">Administration</span>
+        <h1 class="page-title">All loans</h1>
+        <p class="section-subtitle mb-0">Every active and completed loan in the library.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            @await Html.PartialAsync("_LoanTable", (IEnumerable<BorrowListItemViewModel>)Model)
+        </div>
+    </div>
+</div>

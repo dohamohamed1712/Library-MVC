@@ -1,0 +1,29 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Something went wrong";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7 text-center">
+            <span class="delete-icon"><i class="bi bi-emoji-frown"></i></span>
+            <h1 class="page-title mt-3">Something went wrong</h1>
+            <p class="text-muted">
+                @(Model.Message ?? "An unexpected error occurred while processing your request.")
+                Please try again, or head back to the catalogue.
+            </p>
+
+            <div class="d-flex justify-content-center gap-2 mt-4">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-navy">Back to home</a>
+                <a asp-controller="Books" asp-action="Index" class="btn btn-outline-navy">Browse the catalogue</a>
+            </div>
+
+            @if (Model.ShowRequestId)
+            {
+                <p class="text-muted small mt-4 mb-0">
+                    Request ID: <code>@Model.RequestId</code>
+                </p>
+            }
+        </div>
+    </div>
+</div>

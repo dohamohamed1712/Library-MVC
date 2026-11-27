@@ -1,0 +1,126 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Bibliotheca</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark app-navbar">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-journal-richtext"></i>
+                    <strong>Bibliotheca</strong>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Books" asp-action="Index">Catalogue</a>
+                        </li>
+                        @if (Context.Session.IsLoggedIn())
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Loans" asp-action="Index">My loans</a>
+                            </li>
+                            @if (Context.Session.IsAdmin())
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Loans" asp-action="Admin">All loans</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Books" asp-action="Create">Add book</a>
+                                </li>
+                            }
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Home" asp-action="Privacy">About</a>
+                        </li>
+                    </ul>
+
+                    <form class="d-flex me-lg-3 mb-2 mb-lg-0" asp-controller="Books" asp-action="Index" method="get" role="search">
+                        <div class="input-group">
+                            <input class="form-control" type="search" name="Search" placeholder="Search the catalogue…"
+                                   aria-label="Search books" />
+                            <button class="btn btn-sand" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                    </form>
+
+                    <div class="d-flex align-items-center gap-2">
+                        @if (Context.Session.IsLoggedIn())
+                        {
+                            <span class="navbar-text text-white-50 small">
+                                <i class="bi bi-person-circle me-1"></i>@Context.Session.GetUserName()
+                            </span>
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                <button type="submit" class="btn btn-outline-light btn-sm">Sign out</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">Sign in</a>
+                            <a class="btn btn-sand btn-sm" asp-controller="Account" asp-action="Register">Join</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main">
+        @if (TempData["Success"] is string success)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-success alert-dismissible fade show app-alert" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>@success
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+        @if (TempData["Error"] is string error)
+        {
+            <div class="container mt-3">
+                <div class="alert alert-danger alert-dismissible fade show app-alert" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>@error
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+        }
+
+        @RenderBody()
+    </main>
+
+    <footer class="app-footer">
+        <div class="container py-4">
+            <div class="row gy-3 align-items-center">
+                <div class="col-md-6">
+                    <strong class="text-white"><i class="bi bi-journal-richtext me-2"></i>Bibliotheca</strong>
+                    <p class="mb-0 small">A small library management system built with ASP.NET Core MVC.</p>
+                </div>
+                <div class="col-md-6 text-md-end small">
+                    <a asp-controller="Books" asp-action="Index">Catalogue</a> ·
+                    <a asp-controller="Home" asp-action="Privacy">About</a> ·
+                    &copy; 2026 Doha Mohamed Osman
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

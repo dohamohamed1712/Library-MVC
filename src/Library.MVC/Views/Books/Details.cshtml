@@ -1,0 +1,97 @@
+@model BookDetailsViewModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-action="Index">Catalogue</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <div class="col-md-4 col-lg-3">
+            @if (!string.IsNullOrWhiteSpace(Model.CoverImagePath))
+            {
+                <img src="@Model.CoverImagePath" alt="Cover of @Model.Title" class="details-cover shadow-sm" />
+            }
+            else
+            {
+                <div class="details-cover details-cover-placeholder shadow-sm">
+                    <span>@string.Join("", Model.Title.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpperInvariant()</span>
+                </div>
+            }
+
+            @if (Context.Session.IsAdmin())
+            {
+                <div class="d-grid gap-2 mt-3">
+                    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-navy btn-sm"><i class="bi bi-pencil me-1"></i> Edit book</a>
+                    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash me-1"></i> Delete book</a>
+                </div>
+            }
+        </div>
+
+        <div class="col-md-8 col-lg-9">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <span class="badge rounded-pill bg-light border text-navy">@Model.CategoryName</span>
+                <span class="badge rounded-pill @(Model.IsAvailable ? "bg-success-subtle text-success-emphasis" : "bg-warning-subtle text-warning-emphasis")">
+                    @(Model.IsAvailable ? "Available for borrowing" : "Currently on loan")
+                </span>
+            </div>
+            <h1 class="page-title">@Model.Title</h1>
+            <p class="lead text-muted">by @string.Join(", ", Model.Authors)</p>
+
+            <div class="row g-3 meta-grid mb-4">
+                <div class="col-6 col-md-4"><span>Published</span><strong>@(Model.PublishedYear?.ToString() ?? "—")</strong></div>
+                <div class="col-6 col-md-4"><span>Pages</span><strong>@(Model.Pages?.ToString() ?? "—")</strong></div>
+                <div class="col-6 col-md-4"><span>ISBN</span><strong>@(Model.Isbn ?? "—")</strong></div>
+                <div class="col-6 col-md-4"><span>Publisher</span><strong>@Model.PublisherName</strong></div>
+                <div class="col-6 col-md-4"><span>Shelf</span><strong>@Model.ShelfCode</strong></div>
+                <div class="col-6 col-md-4"><span>Times borrowed</span><strong>@Model.TimesBorrowed</strong></div>
+            </div>
+
+            <h2 class="h5">About this book</h2>
+            <p class="text-muted">@(string.IsNullOrWhiteSpace(Model.Description) ? "No description has been added yet." : Model.Description)</p>
+
+            @if (Context.Session.IsLoggedIn())
+            {
+                @if (Model.IsBorrowedByCurrentUser)
+                {
+                    <div class="alert alert-info mt-4"><i class="bi bi-info-circle me-2"></i>You already have this title out. See <a asp-controller="Loans" asp-action="Index" class="alert-link">my loans</a>.</div>
+                }
+                else if (Model.IsAvailable)
+                {
+                    <form asp-controller="Loans" asp-action="Borrow" method="post" asp-route-id="@Model.Id" class="mt-4">
+                        <button type="submit" class="btn btn-navy btn-lg"><i class="bi bi-bookmark-plus me-2"></i>Borrow for 14 days</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-4"><i class="bi bi-hourglass-split me-2"></i>All copies are out. Please check back soon.</div>
+                }
+            }
+            else
+            {
+                <div class="alert alert-secondary mt-4">
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "Books", new { id = Model.Id })" class="alert-link">Sign in</a> to borrow this book.
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.RelatedBooks.Any())
+    {
+        <section class="mt-5 pt-4 border-top">
+            <h2 class="section-title mb-4">More in @Model.CategoryName</h2>
+            <div class="row g-4">
+                @foreach (var book in Model.RelatedBooks)
+                {
+                    <div class="col-6 col-md-4 col-lg-2">@await Html.PartialAsync("_BookCard", book)</div>
+                }
+            </div>
+        </section>
+    }
+</div>

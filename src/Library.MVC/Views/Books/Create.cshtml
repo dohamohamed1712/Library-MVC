@@ -1,0 +1,20 @@
+@model BookFormViewModel
+@{
+    ViewData["Title"] = "Add a book";
+    ViewData["Action"] = "Create";
+    ViewData["SubmitLabel"] = "Add book";
+}
+
+<div class="container py-5">
+    <div class="mb-4">
+        <span class="hero-eyebrow text-navy">Catalogue management</span>
+        <h1 class="page-title">Add a book</h1>
+        <p class="section-subtitle mb-0">Fill in the details below to add a new title to the shelves.</p>
+    </div>
+
+    @await Html.PartialAsync("_BookForm", Model)
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

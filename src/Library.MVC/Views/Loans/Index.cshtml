@@ -1,0 +1,21 @@
+@model List<BorrowListItemViewModel>
+@{
+    ViewData["Title"] = "My loans";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="hero-eyebrow text-navy">Your shelf</span>
+            <h1 class="page-title">My loans</h1>
+            <p class="section-subtitle mb-0">Books you borrowed, with due dates and return status.</p>
+        </div>
+        <a asp-controller="Books" asp-action="Index" class="btn btn-navy btn-sm"><i class="bi bi-plus-lg me-1"></i> Borrow another book</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+            @await Html.PartialAsync("_LoanTable", (IEnumerable<BorrowListItemViewModel>)Model)
+        </div>
+    </div>
+</div>

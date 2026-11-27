@@ -1,0 +1,85 @@
+@model IEnumerable<BorrowListItemViewModel>
+@{
+    var isAdminView = ViewData["IsAdminView"] as bool? ?? false;
+}
+
+@if (!Model.Any())
+{
+    <div class="text-center py-5 text-muted">
+        <i class="bi bi-inbox d-block fs-1 mb-2"></i>
+        <p class="mb-0">No loans to show yet.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle app-table">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    @if (isAdminView)
+                    {
+                        <th>Member</th>
+                    }
+                    <th>Borrowed</th>
+                    <th>Due</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var loan in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (!string.IsNullOrWhiteSpace(loan.CoverImagePath))
+                                {
+                                    <img src="@loan.CoverImagePath" alt="" class="loan-thumb" />
+                                }
+                                else
+                                {
+                                    <span class="loan-thumb loan-thumb-placeholder"><i class="bi bi-book"></i></span>
+                                }
+                                <a asp-controller="Books" asp-action="Details" asp-route-id="@loan.BookId" class="link-navy text-decoration-none fw-semibold">
+                                    @loan.BookTitle
+                                </a>
+                            </div>
+                        </td>
+                        @if (isAdminView)
+                        {
+                            <td>@loan.UserName</td>
+                        }
+                        <td>@loan.BorrowedAt.ToString("dd MMM yyyy")</td>
+                        <td>@loan.DueDate.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <span class="status-pill @loan.StatusCss">@loan.Status</span>
+                            @if (loan.Fee > 0)
+                            {
+                                <div class="small text-danger mt-1">@loan.Fee.ToString("0.00") EGP fine</div>
+                            }
+                            else if (!loan.ReturnedAt.HasValue && loan.DaysLeft > 0)
+                            {
+                                <div class="small text-muted mt-1">@loan.DaysLeft day(s) left</div>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (!loan.ReturnedAt.HasValue)
+                            {
+                                <form asp-controller="Loans" asp-action="Return" method="post" class="m-0">
+                                    <input type="hidden" name="id" value="@loan.Id" />
+                                    <input type="hidden" name="source" value="@(isAdminView ? "admin" : "member")" />
+                                    <button type="submit" class="btn btn-sm btn-outline-navy">Return</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted small">Completed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

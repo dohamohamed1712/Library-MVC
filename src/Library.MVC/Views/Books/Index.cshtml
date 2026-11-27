@@ -1,0 +1,116 @@
+@model BookIndexViewModel
+@{
+    ViewData["Title"] = "Catalogue";
+    string PageUrl(int page) => Url.Action("Index", "Books", new
+    {
+        Search = Model.Query.Search,
+        CategoryId = Model.Query.CategoryId,
+        AuthorId = Model.Query.AuthorId,
+        OnlyAvailable = Model.Query.OnlyAvailable,
+        Sort = Model.Query.Sort,
+        Page = page,
+        PageSize = Model.Query.PageSize
+    }) ?? "#";
+}
+
+<div class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+        <div>
+            <span class="hero-eyebrow text-navy">The collection</span>
+            <h1 class="page-title">Catalogue</h1>
+            <p class="section-subtitle mb-0">@Model.TotalBooks titles in the library · @Model.Books.TotalItems matching your filters</p>
+        </div>
+        @if (Context.Session.IsAdmin())
+        {
+            <a asp-action="Create" class="btn btn-navy"><i class="bi bi-plus-lg me-1"></i> Add a book</a>
+        }
+    </div>
+
+    <form asp-action="Index" method="get" class="filter-bar mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label for="Search" class="form-label small fw-semibold">Keyword</label>
+                <input id="Search" name="Search" value="@Model.Query.Search" class="form-control" placeholder="Title, author, ISBN or publisher" />
+            </div>
+            <div class="col-md-2">
+                <label for="CategoryId" class="form-label small fw-semibold">Category</label>
+                <select id="CategoryId" name="CategoryId" asp-items="Model.CategoryOptions" class="form-select">
+                    <option value="">All categories</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="AuthorId" class="form-label small fw-semibold">Author</label>
+                <select id="AuthorId" name="AuthorId" asp-items="Model.AuthorOptions" class="form-select">
+                    <option value="">All authors</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="Sort" class="form-label small fw-semibold">Sort by</label>
+                <select id="Sort" name="Sort" class="form-select">
+                    <option value="title_asc" selected="@(Model.Query.Sort == "title_asc")">Title A–Z</option>
+                    <option value="title_desc" selected="@(Model.Query.Sort == "title_desc")">Title Z–A</option>
+                    <option value="year_asc" selected="@(Model.Query.Sort == "year_asc")">Oldest first</option>
+                    <option value="year_desc" selected="@(Model.Query.Sort == "year_desc")">Newest first</option>
+                    <option value="author" selected="@(Model.Query.Sort == "author")">Author</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="PageSize" class="form-label small fw-semibold">Per page</label>
+                <select id="PageSize" name="PageSize" class="form-select">
+                    @foreach (var size in new[] { 6, 12, 24 })
+                    {
+                        <option value="@size" selected="@(Model.Query.PageSize == size)">@size</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap align-items-center gap-3 mt-1">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="OnlyAvailable" value="true" id="OnlyAvailable"
+                           checked="@Model.Query.OnlyAvailable" />
+                    <label class="form-check-label small" for="OnlyAvailable">Available only</label>
+                </div>
+                <button type="submit" class="btn btn-navy btn-sm"><i class="bi bi-funnel me-1"></i> Apply filters</button>
+                <a asp-action="Index" class="btn btn-link btn-sm text-decoration-none">Clear</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Books.Any())
+    {
+        <div class="text-center py-5 empty-state">
+            <i class="bi bi-search d-block fs-1 mb-3"></i>
+            <h2 class="h5">No books found</h2>
+            <p class="text-muted">Try a different keyword or clear the filters.</p>
+            <a asp-action="Index" class="btn btn-outline-navy btn-sm">Show everything</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var book in Model.Books)
+            {
+                <div class="col-6 col-md-4 col-lg-3">@await Html.PartialAsync("_BookCard", book)</div>
+            }
+        </div>
+
+        <nav class="mt-5" aria-label="Catalogue pages">
+            <ul class="pagination justify-content-center gap-1">
+                <li class="page-item @(Model.Books.HasPreviousPage ? "" : "disabled")">
+                    <a class="page-link" href="@PageUrl(Model.Books.PageIndex - 1)"><i class="bi bi-chevron-left"></i></a>
+                </li>
+                @for (var i = 1; i <= Model.Books.TotalPages; i++)
+                {
+                    <li class="page-item @(i == Model.Books.PageIndex ? "active" : "")">
+                        <a class="page-link" href="@PageUrl(i)">@i</a>
+                    </li>
+                }
+                <li class="page-item @(Model.Books.HasNextPage ? "" : "disabled")">
+                    <a class="page-link" href="@PageUrl(Model.Books.PageIndex + 1)"><i class="bi bi-chevron-right"></i></a>
+                </li>
+            </ul>
+            <p class="text-center text-muted small mb-0">
+                Page @Model.Books.PageIndex of @Math.Max(1, Model.Books.TotalPages)
+            </p>
+        </nav>
+    }
+</div>

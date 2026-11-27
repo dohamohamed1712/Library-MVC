@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Library.MVC/Library.MVC.csproj" />
+  </Folder>
+</Solution>
